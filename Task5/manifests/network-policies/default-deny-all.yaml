@@ -1,0 +1,15 @@
+# Сетевая политика по умолчанию: запретить весь трафик (входящий и исходящий)
+# Это гарантирует, что разрешен только трафик, явно указанный в других политиках
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: network-isolation
+spec:
+  podSelector: {}  # Применяется ко всем подам
+  policyTypes:
+  - Ingress
+  - Egress
+  # Не указываем ingress и egress правил - это означает запрет всего трафика
+  # Разрешенный трафик будет определяться другими NetworkPolicy
+

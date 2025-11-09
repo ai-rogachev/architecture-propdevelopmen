@@ -1,0 +1,109 @@
+# Сетевая политика для разрешения трафика между admin-front-end и admin-back-end-api
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-api-allow
+  namespace: network-isolation
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-back-end-api
+  policyTypes:
+  - Ingress
+  ingress:
+  # Разрешить входящий трафик только от admin-front-end
+  - from:
+    - podSelector:
+        matchLabels:
+          role: admin-front-end
+    ports:
+    - protocol: TCP
+      port: 80
+
+---
+# Сетевая политика для разрешения трафика от admin-back-end-api к admin-front-end (если нужен обратный трафик)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-front-end-allow-backend
+  namespace: network-isolation
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-front-end
+  policyTypes:
+  - Ingress
+  ingress:
+  # Разрешить входящий трафик от admin-back-end-api
+  - from:
+    - podSelector:
+        matchLabels:
+          role: admin-back-end-api
+    ports:
+    - protocol: TCP
+      port: 80
+
+---
+# Egress политика: разрешить admin-front-end отправлять запросы только к admin-back-end-api
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-front-end-egress
+  namespace: network-isolation
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-front-end
+  policyTypes:
+  - Egress
+  egress:
+  # Разрешить DNS запросы только к kube-system (где находится DNS сервер)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector: {}
+    ports:
+    - protocol: UDP
+      port: 53
+  # Разрешить отправку запросов только к admin-back-end-api
+  - to:
+    - podSelector:
+        matchLabels:
+          role: admin-back-end-api
+    ports:
+    - protocol: TCP
+      port: 80
+
+---
+# Egress политика: разрешить admin-back-end-api отправлять запросы только к admin-front-end
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-back-end-api-egress
+  namespace: network-isolation
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-back-end-api
+  policyTypes:
+  - Egress
+  egress:
+  # Разрешить DNS запросы только к kube-system (где находится DNS сервер)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector: {}
+    ports:
+    - protocol: UDP
+      port: 53
+  # Разрешить отправку запросов только к admin-front-end
+  - to:
+    - podSelector:
+        matchLabels:
+          role: admin-front-end
+    ports:
+    - protocol: TCP
+      port: 80
+

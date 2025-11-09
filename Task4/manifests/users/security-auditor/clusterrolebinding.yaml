@@ -1,0 +1,16 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: security-auditor-binding
+  labels:
+    app: propdevelopment-rbac
+    component: users
+    user: security.auditor
+subjects:
+- kind: ServiceAccount
+  name: security-auditor
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: security-auditor
+  apiGroup: rbac.authorization.k8s.io

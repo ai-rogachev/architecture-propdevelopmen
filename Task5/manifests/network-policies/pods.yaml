@@ -1,0 +1,139 @@
+# Поды для демонстрации сетевой изоляции
+# Все поды развернуты в namespace network-isolation
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: front-end-app
+  namespace: network-isolation
+  labels:
+    role: front-end
+    app: front-end-app
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+      name: http
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: front-end-app
+  namespace: network-isolation
+  labels:
+    role: front-end
+    app: front-end-app
+spec:
+  selector:
+    role: front-end
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: back-end-api-app
+  namespace: network-isolation
+  labels:
+    role: back-end-api
+    app: back-end-api-app
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+      name: http
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: back-end-api-app
+  namespace: network-isolation
+  labels:
+    role: back-end-api
+    app: back-end-api-app
+spec:
+  selector:
+    role: back-end-api
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: admin-front-end-app
+  namespace: network-isolation
+  labels:
+    role: admin-front-end
+    app: admin-front-end-app
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+      name: http
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-front-end-app
+  namespace: network-isolation
+  labels:
+    role: admin-front-end
+    app: admin-front-end-app
+spec:
+  selector:
+    role: admin-front-end
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: admin-back-end-api-app
+  namespace: network-isolation
+  labels:
+    role: admin-back-end-api
+    app: admin-back-end-api-app
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+      name: http
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-back-end-api-app
+  namespace: network-isolation
+  labels:
+    role: admin-back-end-api
+    app: admin-back-end-api-app
+spec:
+  selector:
+    role: admin-back-end-api
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http
+
